@@ -1,87 +1,65 @@
-# Loan Application — Frontend Assessment (VendorCredit)
+Loan Application — Frontend Assessment (VendorCredit)
+React app for the VendorCredit frontend assessment. Users can sign up, sign in, apply for a loan, and check their loan history. Built with React, Firebase Auth, and Firestore.
 
-A React web application where customers can sign up, sign in, apply for a loan, and view their loan history — built with **React**, **Firebase Authentication**, and **Firestore**.
+Stack
+React 19 (Vite), React Router
+Firebase Authentication + Firestore
+Note on the brief
+The brief's objective line mentioned VueJs, but the Technical Stack section listed ReactJs, and it also listed both a .NET API and Firebase as backend. I flagged this with the hiring team and got confirmation to go with React + Firebase only, no .NET.
 
-## Tech Stack
+Since Firestore's client SDK already handles full CRUD for loan applications, I didn't see a need to bolt on a separate API layer — felt like unnecessary complexity for what this needed to do.
 
-- **Frontend:** React 19 (via Vite), React Router
-- **Auth & Database:** Firebase (Authentication + Firestore)
-
-## A Note on Scope
-
-The original brief mentioned VueJs in the objective line but listed **ReactJs** under Technical Stack, and listed both a **.NET API** and **Firebase** as backend options. This was clarified directly with the hiring team, who confirmed:
-
-> "Please [proceed] with React and Firebase only. The VueJs and .NET can be ignored."
-
-Accordingly, this project uses **React + Firebase only**. Firestore's client SDK natively provides full CRUD (create, read, update) for loan applications, so no separate backend API layer was needed — keeping the architecture simple and avoiding a redundant middle tier.
-
-## Project Setup
-
-1. **Install dependencies:**
-   ```bash
+Setup
+Install:
+bash
    npm install
-   ```
-
-2. **Environment variables:**
-   This project reads Firebase config from environment variables (never committed to the repo). Copy the example file and fill in your own Firebase project's credentials:
-   ```bash
+Env vars — copy the example and fill in your own Firebase project's values:
+bash
    cp .env.example .env
-   ```
-   Then edit `.env` with your Firebase project's values:
-   ```
    VITE_FIREBASE_API_KEY=
    VITE_FIREBASE_AUTH_DOMAIN=
    VITE_FIREBASE_PROJECT_ID=
    VITE_FIREBASE_STORAGE_BUCKET=
    VITE_FIREBASE_MESSAGING_SENDER_ID=
    VITE_FIREBASE_APP_ID=
-   ```
-   These values are available in your Firebase Console under **Project Settings → Your apps → SDK setup and configuration**.
+Get these from Firebase Console → Project Settings → Your apps.
 
-3. **Run the dev server:**
-   ```bash
+Run it:
+bash
    npm run dev
-   ```
-   App will be available at `http://localhost:5173`.
+Runs on http://localhost:5173.
 
-4. **Build for production:**
-   ```bash
+Build:
+bash
    npm run build
-   ```
-
-## Features
-
-- **Sign Up** — Email/password registration via Firebase Auth, with validation and clear error messages.
-- **Sign In** — Email/password login via Firebase Auth, with friendly error handling (wrong password, unknown user, etc).
-- **Loan Application** — Authenticated users can submit a loan request (amount, purpose, term) with input validation, a loading state during submission, and success/error feedback. Data is written to a `loanApplications` collection in Firestore, tagged with the submitting user's UID.
-- **Loan History** — Fetches and displays all loans tied to the signed-in user, ordered newest-first, with loading and empty states handled explicitly.
-- **Protected Routes** — The Loan Application and Loan History screens are only accessible when signed in; unauthenticated visitors are redirected to Sign In.
-
-## Project Structure
-
-```
+What's in it
+Sign Up — email/password via Firebase Auth, validation, error messages
+Sign In — email/password, handles wrong password / unknown user cases
+Apply for Loan — amount, purpose, term, with validation, loading state, success/error feedback. Writes to a loanApplications collection in Firestore, tagged with the user's UID
+Loan History — pulls all loans for the signed-in user, newest first, with loading and empty states
+Routes for applying and history are protected — redirects to sign in if you're not logged in
+Structure
 src/
-  firebase.js              # Firebase app initialization (Auth + Firestore)
-  App.jsx                  # Route definitions
-  App.css                  # Global styling
+  firebase.js              # Firebase init (Auth + Firestore)
+  App.jsx                  # Routes
+  App.css                  # Styling
   context/
-    AuthContext.jsx        # Tracks signed-in user across the app
+    AuthContext.jsx        # Tracks signed-in user
   components/
-    ProtectedRoute.jsx     # Redirects unauthenticated users to /signin
-    Navbar.jsx             # Top nav with sign out
+    ProtectedRoute.jsx     # Redirects to /signin if not authenticated
+    Sidebar.jsx             # Nav + sign out
   pages/
     SignUp.jsx
     SignIn.jsx
     LoanApplication.jsx
     LoanHistory.jsx
-```
-
-## Additional Notes
-
-- Firestore is currently running in **test mode** for ease of assessment setup. In a production environment, this would be replaced with rules restricting reads/writes to the authenticated owner of each document, e.g.:
-  ```
+Notes
+Firestore's running in test mode for now, just to keep setup simple for the assessment. For production I'd lock it down with rules like:
   match /loanApplications/{loanId} {
     allow read, write: if request.auth != null && request.auth.uid == resource.data.userId;
   }
-  ```
-- If Loan History shows an index-related error on first run, Firestore may need a minute to build a composite index for the `userId` + `createdAt` query — this is expected on a fresh project and resolves automatically (Firestore will show a direct link in the browser console to create the index if needed).
+If Loan History throws an index error the first time you run it, that's normal — Firestore needs to build a composite index for the userId + createdAt query. It'll give you a link in the console to create it, and it resolves on its own after a minute or two.
+
+
+
+
